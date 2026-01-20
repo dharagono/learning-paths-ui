@@ -1,8 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
+import { environment } from '../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-
-const environment = { apiUrl: 'http://localhost:5000' };
 
 export interface User {
     id: string;
