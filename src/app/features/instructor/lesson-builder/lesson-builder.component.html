@@ -1,0 +1,124 @@
+<div class="min-h-screen bg-slate-50 flex flex-col">
+    <!-- Toolbar -->
+    <header class="bg-white border-b px-6 py-4 flex justify-between items-center sticky top-0 z-10 shadow-sm">
+        <div class="flex items-center gap-4">
+            <button (click)="goBack()" class="text-slate-500 hover:text-slate-800">
+                <span class="material-icons">arrow_back</span>
+            </button>
+            <div>
+                <h1 class="text-xl font-bold text-slate-800">{{ lessonTitle() }}</h1>
+                <p class="text-xs text-slate-500">Lesson Builder</p>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <button class="btn-secondary" (click)="previewMode.set(!previewMode())">
+                {{ previewMode() ? 'Edit Mode' : 'Preview' }}
+            </button>
+            <button class="btn-primary flex items-center gap-2" (click)="save()" [disabled]="isSaving()">
+                <span *ngIf="isSaving()" class="animate-spin material-icons text-sm">refresh</span>
+                {{ isSaving() ? 'Saving...' : 'Save Changes' }}
+            </button>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- Toolbox (Sidebar) -->
+        <aside *ngIf="!previewMode()" class="w-64 bg-white border-r p-4 overflow-y-auto hidden md:block">
+            <h3 class="font-semibold text-slate-600 mb-4 uppercase text-xs tracking-wider">Blocks</h3>
+
+            <div class="space-y-2">
+                <button (click)="addBlock('title')" class="block-btn">
+                    <span class="material-icons text-blue-500">title</span> Title
+                </button>
+                <button (click)="addBlock('text')" class="block-btn">
+                    <span class="material-icons text-gray-500">notes</span> Text
+                </button>
+                <button (click)="addBlock('image')" class="block-btn">
+                    <span class="material-icons text-purple-500">image</span> Image
+                </button>
+                <button (click)="addBlock('video')" class="block-btn">
+                    <span class="material-icons text-red-500">videocam</span> Video
+                </button>
+                <button (click)="addBlock('resource')" class="block-btn">
+                    <span class="material-icons text-amber-500">attach_file</span> Resource
+                </button>
+                <button (click)="addBlock('divider')" class="block-btn">
+                    <span class="material-icons text-slate-400">horizontal_rule</span> Divider
+                </button>
+            </div>
+        </aside>
+
+        <!-- Canvas -->
+        <main class="flex-1 overflow-y-auto p-8 bg-slate-50 relative">
+            <div cdkDropList class="max-w-3xl mx-auto space-y-4 min-h-[500px] pb-20" (cdkDropListDropped)="drop($event)"
+                [cdkDropListDisabled]="previewMode()">
+
+                <div *ngFor="let block of blocks(); let i = index" cdkDrag class="relative group">
+                    <!-- Drag Handle -->
+                    <div *ngIf="!previewMode()"
+                        class="absolute -left-10 top-2 opacity-0 group-hover:opacity-100 cursor-move p-2 text-slate-400 hover:text-slate-600 transition-opacity"
+                        cdkDragHandle>
+                        <span class="material-icons">drag_indicator</span>
+                    </div>
+
+                    <!-- Wrapper -->
+                    <div
+                        class="bg-white rounded-lg shadow-sm border border-slate-200 p-6 group-hover:border-primary-300 transition-colors">
+
+                        <!-- Block Content Renderers -->
+                        <ng-container [ngSwitch]="block.type">
+                            <app-title-block *ngSwitchCase="'title'" [content]="block.content"
+                                [readOnly]="previewMode()"
+                                (contentChange)="updateBlockContent(i, $event)"></app-title-block>
+
+                            <app-text-block *ngSwitchCase="'text'" [content]="block.content" [readOnly]="previewMode()"
+                                (contentChange)="updateBlockContent(i, $event)"></app-text-block>
+
+                            <app-media-block *ngSwitchCase="'image'" [content]="block.content"
+                                [readOnly]="previewMode()"
+                                (contentChange)="updateBlockContent(i, $event)"></app-media-block>
+
+                            <app-media-block *ngSwitchCase="'video'" [content]="block.content"
+                                [readOnly]="previewMode()"
+                                (contentChange)="updateBlockContent(i, $event)"></app-media-block>
+
+                            <!-- Resource Block -->
+                            <app-resource-block *ngSwitchCase="'resource'" [content]="block.content"
+                                [readOnly]="previewMode()"
+                                (contentChange)="updateBlockContent(i, $event)"></app-resource-block>
+
+                            <!-- Divider Block (Inline) -->
+                            <div *ngSwitchCase="'divider'" class="py-4">
+                                <hr class="border-t-2 border-slate-100">
+                            </div>
+
+                            <!-- Unknown Block Fallback -->
+                            <div *ngSwitchDefault class="text-red-500 p-4 border border-red-200 bg-red-50 rounded">
+                                Unknown Block Type: {{ block.type }}
+                            </div>
+                        </ng-container>
+
+                    </div>
+
+                    <!-- Actions -->
+                    <div *ngIf="!previewMode()"
+                        class="absolute -right-10 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <button (click)="removeBlock(i)" class="text-rose-400 hover:text-rose-600 p-2" title="Delete">
+                            <span class="material-icons">delete</span>
+                        </button>
+                    </div>
+
+                    <!-- CDK Placeholder -->
+                    <div *cdkDragPlaceholder
+                        class="bg-slate-100 border-2 border-dashed border-slate-300 rounded-lg h-24 w-full"></div>
+                </div>
+
+                <div *ngIf="blocks().length === 0"
+                    class="text-center py-20 text-slate-400 border-2 border-dashed border-slate-200 rounded-xl">
+                    <p>Drag blocks here or click to add</p>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
