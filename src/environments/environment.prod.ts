@@ -1,4 +1,4 @@
 export const environment = {
     production: true,
-    apiUrl: 'https://emlearning-api.onrender.com'
+    apiUrl: 'https://learning-paths-api.onrender.com'
 };
